@@ -95,6 +95,8 @@
   header .save{display:none}
   header p{font-size:16px}
   header .creator{color:var(--muted);font-size:11px;font-weight:650;white-space:nowrap;margin:0}
+  .header-meta{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 9px}
+  .latest-link{color:var(--accent);font-size:12px;font-weight:700;text-underline-offset:3px}
   @media(max-width:480px){header{flex-wrap:wrap;gap:7px}}
   .work{display:flex;flex-direction:column;gap:16px}
   .stage{width:100%;padding:12px 22px 15px;border:0;border-radius:0;box-shadow:none}
@@ -157,7 +159,10 @@
 <div class="shell">
   <header>
     <div><h1>my 2026 reel</h1><p>열두 달의 순간을 하나의 릴에 담아보세요.</p></div>
-    <p class="creator">제작자 © oathmylord</p>
+    <div class="header-meta">
+      <p class="creator">제작자 © oathmylord</p>
+      <a id="latest-link" class="latest-link" href="./" target="_blank" rel="noopener" aria-label="최신 버전 새 탭에서 열기">최신 버전 열기</a>
+    </div>
     <button type="button" class="button primary save" disabled>PNG 저장</button>
   </header>
   <main class="work">
@@ -327,6 +332,15 @@ const cropHeight = 222;
 const exportWidth = 3072;
 const exportHeight = 3840;
 const byId = id => document.getElementById(id);
+const latestLink = byId('latest-link');
+function updateLatestLink() {
+  const address = new URL(window.location.href);
+  address.searchParams.set('v',Date.now().toString(36));
+  address.hash='';
+  latestLink.href=address.href;
+}
+updateLatestLink();
+latestLink.addEventListener('click',updateLatestLink);
 const preview = byId('preview');
 const editTabs = Array.from(document.querySelectorAll('.edit-tab'));
 function activateEditTab(tab,focus = false) {
