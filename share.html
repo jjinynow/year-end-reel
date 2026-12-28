@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="월별 사진을 모아 나만의 연말결산 포토 릴을 만드세요.">
+
+<title>my 2026 reel</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jjinynow.github.io/year-end-reel/share.html">
+<meta property="og:title" content="my 2026 reel">
+<meta property="og:description" content="열두 달의 순간을 하나의 릴에 담아보세요.">
+<meta property="og:image" content="https://jjinynow.github.io/year-end-reel/reel-share-card-v2.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="푸른 배경에 놓인 아이보리색 2026년 연말결산 릴">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="my 2026 reel">
+<meta name="twitter:description" content="열두 달의 순간을 하나의 릴에 담아보세요.">
+<meta name="twitter:image" content="https://jjinynow.github.io/year-end-reel/reel-share-card-v2.jpg">
+<meta name="twitter:image:alt" content="푸른 배경에 놓인 아이보리색 2026년 연말결산 릴">
+<link rel="stylesheet" href="share.css">
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div><h1>my 2026 reel</h1><p>열두 달의 순간을 하나의 릴에 담아보세요.</p></div>
+    <div class="header-meta">
+      <p class="creator">제작자 © oathmylord</p>
+      <a id="latest-link" class="latest-link" href="./" target="_blank" rel="noopener" aria-label="최신 버전 새 탭에서 열기">최신 버전 열기</a>
+    </div>
+    <button type="button" class="button primary save" disabled>PNG 저장</button>
+  </header>
+  <main class="work">
+    <section class="stage" aria-label="합성 미리보기">
+      <div class="stage-top"><strong>미리보기</strong><span id="count">0 / 12장</span></div>
+      <canvas id="preview" width="800" height="1000" aria-label="월별 사진 릴 미리보기"></canvas>
+
+
+    </section>
+    <section class="panel" aria-label="릴 편집">
+      <div class="edit-tabs" role="tablist" aria-label="편집 메뉴">
+        <button class="edit-tab" id="photos-tab" role="tab" aria-selected="true" aria-controls="photos-pane" type="button">사진</button>
+        <button class="edit-tab" id="text-tab" role="tab" aria-selected="false" aria-controls="text-pane" tabindex="-1" type="button">글자</button>
+        <button class="edit-tab" id="background-tab" role="tab" aria-selected="false" aria-controls="background-pane" tabindex="-1" type="button">배경</button>
+      </div>
+      <section class="tab-pane" id="photos-pane" role="tabpanel" aria-labelledby="photos-tab">
+      <div class="section-head"><h2>월별 사진</h2><button class="button" id="batch" type="button">여러 장 추가</button></div>
+      <div class="months" id="months"></div>
+      <fieldset class="title-controls reel-rotation">
+        <legend>릴 회전</legend>
+        <div class="ranges"><label><span>회전 각도 <output id="rotation-value" for="reel-rotation">0°</output></span>
+          <input id="reel-rotation" type="range" min="-180" max="180" step="1" value="0">
+        </label></div>
+      </fieldset>
+      <div class="editor">
+        <div class="edit-head">
+          <strong id="active-label">1월 사진</strong>
+          <div class="edit-actions">
+            <button type="button" class="button" id="one">사진 선택</button>
+            <button type="button" class="button" id="remove" disabled>제거</button>
+          </div>
+        </div>
+        <div class="ranges">
+          <label>확대<input id="zoom" type="range" min="1" max="3" step=".02" value="1" disabled></label>
+          <label>좌우<input id="horizontal" type="range" min="-1" max="1" step=".02" value="0" disabled></label>
+          <label>상하<input id="vertical" type="range" min="-1" max="1" step=".02" value="0" disabled></label>
+        </div>
+        <div class="photo-fill">
+          <label><input id="slot-fill-enabled" type="checkbox" disabled> 투명 사진 칸에 배경색 넣기</label>
+          <input id="slot-fill-color" type="color" value="#e5edf5" aria-label="선택한 월의 사진 칸 배경색" disabled>
+        </div>
+      </div>
+      </section>
+      <section class="tab-pane" id="text-pane" role="tabpanel" aria-labelledby="text-tab" hidden>
+      <div class="fields">
+        <p class="drag-hint">미리보기에서 타이틀과 서브 문구를 드래그해 위치를 바꿀 수 있어요.</p>
+        <div class="text-font-row">
+          <label class="field">타이틀<textarea id="title" class="title-input" rows="2" maxlength="60" placeholder="타이틀 입력">my 2026
+memory reel</textarea></label>
+          <label class="field">타이틀 글꼴<select id="title-font"></select></label>
+        </div>
+        <fieldset class="title-controls">
+          <legend>타이틀 크기와 위치</legend>
+          <div class="ranges">
+            <label><span>타이틀 크기 <output id="title-size-value" for="title-size">76%</output></span><input id="title-size" type="range" min="55" max="145" value="76" step="1"></label>
+            <label>타이틀 좌우<input id="title-x" type="range" min="-120" max="120" value="0" step="1"></label>
+            <label>타이틀 상하<input id="title-y" type="range" min="-115" max="180" value="0" step="1"></label>
+          </div>
+        </fieldset>
+        <div class="field caption-field">
+          <div class="text-font-row">
+            <label for="caption">서브 문구</label>
+            <label class="field">서브 글꼴<select id="caption-font"></select></label>
+          </div>
+          <textarea id="caption" aria-describedby="caption-tip" rows="4" placeholder="예: What a cruel thing love is,&#10;to turn a prayer into a curse,&#10;a farewell into a beginning,&#10;and two hearts into eternity."></textarea>
+          <span id="caption-tip" class="caption-tip">4줄 정도가 릴에 가장 잘 어울려요.</span>
+        </div>
+        <fieldset class="title-controls">
+          <legend>문구 크기와 위치</legend>
+          <div class="ranges">
+            <label><span>문구 크기 <output id="caption-size-value" for="caption-size">100%</output></span><input id="caption-size" type="range" min="55" max="145" value="100" step="1"></label>
+            <label>문구 좌우<input id="caption-x" type="range" min="-130" max="130" value="0" step="1"></label>
+            <label>문구 상하<input id="caption-y" type="range" min="-230" max="140" value="0" step="1"></label>
+          </div>
+        </fieldset>
+        <label class="field caption-field">이미지 하단 문구
+          <textarea id="footer-text" rows="2" maxlength="160" placeholder="이미지 하단 문구 입력">THE DAYS MAY PASS,
+BUT THE MEMORIES WILL REMAIN.</textarea>
+        </label>
+        <div class="footer-color-controls">
+          <label>하단 문구 색상 <input id="footer-color" type="color" value="#243448"></label>
+          <label><input id="footer-auto-color" type="checkbox" checked> 글자색 자동</label>
+        </div>
+      </div>
+      </section>
+      <section class="tab-pane" id="background-pane" role="tabpanel" aria-labelledby="background-tab" hidden>
+      <section class="background-section" aria-labelledby="background-heading">
+        <h2 id="background-heading">배경</h2>
+        <fieldset id="background" class="background-modes" aria-label="배경 종류">
+          <label class="background-mode"><input type="radio" name="background" value="color" checked>단색</label>
+          <label class="background-mode"><input type="radio" name="background" value="gradient">그라디언트</label>
+          <label class="background-mode"><input type="radio" name="background" value="image">사진</label>
+          <label class="background-mode"><input type="radio" name="background" value="transparent">투명</label>
+        </fieldset>
+        <div class="background-controls" id="gradient-controls" hidden>
+          <label class="field">시작 색<input id="gradient-start" type="color" value="#779cc8"></label>
+          <label class="field">끝 색<input id="gradient-end" type="color" value="#e5edf5"></label>
+          <label class="field">방향<select id="gradient-direction"><option value="180">위에서 아래</option><option value="90">왼쪽에서 오른쪽</option><option value="135" selected>왼쪽 위에서 오른쪽 아래</option><option value="45">왼쪽 아래에서 오른쪽 위</option></select></label>
+        </div>
+        <div class="background-controls" id="color-controls">
+          <label class="field">배경 색<input id="solid-color" type="color" value="#779cc8"></label>
+        </div>
+        <div class="background-controls" id="image-controls" hidden>
+          <div class="photo-file-row">
+            <button class="button" id="choose-background" type="button">배경 사진 선택</button>
+            <span class="image-name" id="background-name">JPG, PNG, WebP</span>
+            <input id="file-background" type="file" accept="image/*" hidden>
+          </div>
+          <label class="field photo-opacity"><span>사진 불투명도 <output id="photo-opacity-value" for="photo-opacity">100%</output></span><input id="photo-opacity" type="range" min="0" max="100" value="100" step="1"></label>
+          <label class="field">사진 뒤 색상<input id="photo-backdrop" type="color" value="#e5edf5"></label>
+          <fieldset id="background-position" class="title-controls background-position" disabled>
+            <legend>배경 사진 크기와 위치</legend>
+            <div class="ranges">
+              <label><span>크기 <output id="background-zoom-value" for="background-zoom">108%</output></span><input id="background-zoom" type="range" min="60" max="300" value="108" step="1"></label>
+              <label>좌우<input id="background-x" type="range" min="-1" max="1" value="0" step=".01"></label>
+              <label>상하<input id="background-y" type="range" min="-1" max="1" value="0" step=".01"></label>
+            </div>
+            <span class="caption-tip">미리보기에서 드래그하면 배경 사진이 움직여요.</span>
+          </fieldset>
+        </div>
+        <label class="field pattern-choice">배경 패턴
+          <select id="background-pattern">
+            <option value="none">없음</option>
+            <option value="vintage">빈티지 필름</option>
+            <option value="stars">별무늬</option>
+          </select>
+        </label>
+        <label id="vintage-tuning" class="field pattern-tuning" hidden>
+          <span>빈티지 불투명도 <output id="vintage-opacity-value" for="vintage-opacity">72%</output></span>
+          <input id="vintage-opacity" type="range" min="0" max="100" value="72" step="1">
+        </label>
+        <label id="stars-tuning" class="field pattern-tuning" hidden>별 색상
+          <input id="star-color" type="color" value="#fff9e2">
+        </label>
+      </section>
+      </section>
+      <div class="preview-footer">
+        <div class="footer-meta">
+          <p id="status" role="status">여러 장을 추가하면 선택 순서대로 빈 달에 들어가요.</p>
+      <label class="export-size">저장 크기<select id="export-size"><option value="x" selected>SNS 공유용 1080 × 1350</option><option value="original">고해상도 3072 × 3840</option></select></label>
+        </div>
+        <button type="button" class="button primary save" id="mobile-save" disabled>PNG 저장</button>
+      </div>
+      <input id="file-one" type="file" accept="image/*" hidden>
+      <input id="file-batch" type="file" accept="image/*" multiple hidden>
+    </section>
+  </main>
+</div>
+<script src="share.js"></script>
+</body>
+<!-- Bundled font licenses
+CourierPrime-OFL.txt
+Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Cutive-OFL.txt
+Copyright 2012 The Cutive Project Authors (https://github.com/googlefonts/CutiveFont), with Reserved Font Names "Cutive"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Fraunces-OFL.txt
+Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+GowunBatang-OFL.txt
+Copyright 2021 The Gowun Batang Project Authors (https://github.com/yangheeryu/Gowun-Batang)
+
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+GowunDodum-OFL.txt
+Copyright 2021 The Gowun Dodum Project Authors (https://github.com/yangheeryu/Gowun-Dodum)
+
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+NanumMyeongjo-OFL.txt
+Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),
+with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver NanumGothic, NanumMyeongjo, 
+Naver NanumMyeongjo, NanumBrush, Naver NanumBrush, NanumPen, Naver NanumPen
+ 
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+ 
+This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL
+ 
+SIL OPEN FONT LICENSE
+Version 1.1 - 26 February 2007
+ 
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects,
+to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework 
+in which fonts may be shared and improved in partnership with others.
+ 
+The OFL allows the licensed fonts to be used, studied, modified and redistributed freely as long as they are not sold 
+by themselves. 
+The fonts, including any derivative works, can be bundled, embedded, redistributed and/or sold with any software provided 
+that any reserved names are not used by derivative works. 
+The fonts and derivatives, however, cannot be released under any other type of license.
+The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.
+
+ 
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright Holder(s) under this license and clearly marked as such. 
+ This may include source files, build scripts and documentation.
+ 
+"Reserved Font Name" refers to any names specified as such after the copyright statement(s).
+ 
+"Original Version" refers to the collection of Font Software components as distributed by the Copyright Holder(s).
+ 
+"Modified Version" refers to any derivative made by adding to, deleting, or substituting ? in part or in whole ? 
+ any of the components of the Original Version, by changing formats or by porting the Font Software to a new environment.
+ 
+"Author" refers to any designer, engineer, programmer, technical writer or other person who contributed to the Font Software.
+ 
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining a copy of the Font Software, to use, study, copy, merge, 
+embed, modify, redistribute, and sell modified and unmodified copies of the Font Software, subject to the following conditions:
+ 
+1) Neither the Font Software nor any of its individual components,in Original or Modified Versions, 
+    may be sold by itself.
+ 
+2) Original or Modified Versions of the Font Software may be bundled, redistributed and/or sold with any software, 
+    provided that each copy contains the above copyright notice and this license. These can be included either as stand-alone text files, 
+    human-readable headers or in the appropriate machine-readable metadata fields within text or binary files as long as those fields 
+    can be easily viewed by the user.
+ 
+3) No Modified Version of the Font Software may use the Reserved Font Name(s) unless explicit written 
+    permission is granted by the corresponding Copyright Holder. This restriction only applies to the primary font name as presented 
+    to the users.
+ 
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font Software shall not be used to promote, endorse or advertise 
+    any Modified Version, except to acknowledge the contribution(s) of the Copyright Holder(s) and the Author(s) or with their explicit 
+    written permission.
+ 
+5) The Font Software, modified or unmodified, in part or in whole, must be distributed entirely under this license, and must not be distributed 
+    under any other license. The requirement for fonts to remain under this license does not apply to any document created using 
+    the Font Software.
+
+
+ 
+TERMINATION
+This license becomes null and void if any of the above conditions are not met.
+
+ 
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, 
+INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. 
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE 
+OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Pretendard LICENSE
+Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
+with Reserved Font Name Pretendard.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</html>
