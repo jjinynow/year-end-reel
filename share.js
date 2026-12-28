@@ -844,6 +844,79 @@ function endDrag(event) {
 }
 for (const event of ['pointerup','pointercancel','lostpointercapture']) preview.addEventListener(event,endDrag);
 
+const isKakaoBrowser = /KAKAOTALK/i.test(navigator.userAgent);
+const isAndroid = /Android/i.test(navigator.userAgent);
+const canPreviewPhotoExport = typeof HTMLDialogElement !== 'undefined'
+  && typeof HTMLDialogElement.prototype.showModal === 'function'
+  && (isAndroid || isKakaoBrowser || /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+if (isKakaoBrowser && isAndroid) {
+  const hint = document.createElement('p');
+  hint.textContent = '카카오톡에서 저장이 안 되면 메뉴에서 외부 브라우저로 열어 주세요. 사진을 올리기 전에 열면 다시 올릴 필요가 없어요.';
+  hint.style.cssText = 'margin:4px 0 8px;font-size:13px;color:var(--muted)';
+  status.after(hint);
+}
+
+function downloadExport(blob,filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),15000);
+}
+
+function previewPhotoExport(blob,filename) {
+  const url = URL.createObjectURL(blob);
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-labelledby','photo-export-title');
+  dialog.style.cssText = 'box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-height:88vh;overflow:auto;padding:18px;border:1px solid #c1d3e4;border-radius:16px;color:#243448;background:#f3f7fb';
+  dialog.innerHTML = `
+    <h2 id="photo-export-title" style="margin:0 0 8px;font-size:19px">완성 이미지 저장</h2>
+    <p style="margin:0 0 12px;font-size:14px">이미지를 길게 눌러 ‘이미지 저장’ 또는 ‘사진에 저장’을 선택하세요.</p>
+    <img alt="저장할 연말결산 릴" style="display:block;width:100%;max-height:55vh;object-fit:contain;margin:0 auto 12px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button type="button" data-share hidden>공유 메뉴</button>
+      <button type="button" data-download>파일 다운로드</button>
+      <button type="button" data-close>닫기</button>
+    </div>`;
+  dialog.querySelector('img').src = url;
+  dialog.querySelector('[data-close]').addEventListener('click',() => dialog.close());
+  const downloadButton = dialog.querySelector('[data-download]');
+  downloadButton.hidden = isKakaoBrowser && isAndroid;
+  downloadButton.addEventListener('click',() => downloadExport(blob,filename));
+  if (isKakaoBrowser && isAndroid) {
+    dialog.querySelector('p').textContent = '이미지를 길게 눌러 저장하세요. 저장 메뉴가 없으면 카카오톡 메뉴에서 Chrome이나 삼성 인터넷으로 열어 다시 시도해 주세요.';
+  }
+
+  const shareButton = dialog.querySelector('[data-share]');
+  if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+    const file = new File([blob],filename,{type:'image/png'});
+    const data = {files:[file]};
+    if (navigator.canShare(data)) {
+      shareButton.hidden = false;
+      shareButton.addEventListener('click',async () => {
+        try {
+          await navigator.share(data);
+        } catch (error) {
+          if (error.name !== 'AbortError') {
+            status.textContent = '공유 메뉴를 열 수 없어요. 완성 이미지를 길게 눌러 저장해 주세요.';
+          }
+        }
+      });
+    }
+  }
+  dialog.addEventListener('close',() => {
+    dialog.remove();
+    URL.revokeObjectURL(url);
+  },{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 saveButtons.forEach(button => button.addEventListener('click',async () => {
   if (exporting) return;
   exporting = true;
@@ -867,15 +940,14 @@ saveButtons.forEach(button => button.addEventListener('click',async () => {
       blob = await new Promise(resolve => smaller.toBlob(resolve,'image/png'));
       if (!blob || blob.size > 5_000_000) throw new Error('X export size');
     }
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = forX ? 'year-end-reel-x.png' : 'year-end-reel.png';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url),15000);
-    status.textContent = outputWidth+' × '+outputHeight+'px PNG를 저장했어요.';
+    const filename = forX ? 'year-end-reel-x.png' : 'year-end-reel.png';
+    if (canPreviewPhotoExport) {
+      previewPhotoExport(blob,filename);
+      status.textContent = outputWidth+' × '+outputHeight+'px PNG를 만들었어요. 미리보기에서 저장해 주세요.';
+    } else {
+      downloadExport(blob,filename);
+      status.textContent = outputWidth+' × '+outputHeight+'px PNG 다운로드를 요청했어요.';
+    }
   } catch {
     status.textContent = 'PNG를 저장하지 못했어요. 브라우저를 새로 열고 다시 시도해 주세요.';
   } finally {
